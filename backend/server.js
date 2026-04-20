@@ -107,13 +107,21 @@ app.use(helmet({
 }));
 
 // ---------------------------------------------------------------------------
-// 2) CORS — autorisation dynamique pour la plage LAN
+// 2) CORS — autorisation dynamique pour la plage LAN + domaines cloud
 // ---------------------------------------------------------------------------
+// CORS_ORIGIN (env var) : liste séparée par virgules de domaines autorisés
+// Ex. Railway : CORS_ORIGIN=https://caisse-expert-production.up.railway.app
 const CORS_REGEX = /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)(:\d+)?$/;
+const CORS_EXTRA = (process.env.CORS_ORIGIN || '')
+  .split(',')
+  .map(s => s.trim())
+  .filter(Boolean);
+
 app.use(cors({
   origin: (origin, cb) => {
-    if (!origin) return cb(null, true);
-    if (CORS_REGEX.test(origin)) return cb(null, true);
+    if (!origin) return cb(null, true);                          // requête serveur-à-serveur
+    if (CORS_REGEX.test(origin)) return cb(null, true);          // LAN local
+    if (CORS_EXTRA.includes(origin)) return cb(null, true);      // domaines cloud autorisés
     return cb(new Error('CORS refusé pour origine ' + origin));
   },
   credentials: true,
