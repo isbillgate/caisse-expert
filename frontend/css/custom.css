@@ -1,0 +1,38 @@
+/* ============================================================================
+   frontend/css/custom.css — Styles personnalisés complémentaires à Tailwind
+   ============================================================================
+   Tailwind couvre 95 % des besoins, on ne met ici que le reste.
+   ============================================================================ */
+
+/* Évite le "flash" blanc avant le chargement de Tailwind sur certaines pages */
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Petit effet sur les boutons tactiles (wizard, login PIN) */
+.btn-tactile {
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.btn-tactile:active {
+  transform: scale(0.97);
+}
+
+/* Cartes d'activité (wizard étape 1) */
+.carte-activite {
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.carte-activite:hover {
+  transform: translateY(-2px);
+}
+.carte-activite.selectionnee {
+  box-shadow: 0 0 0 3px #2563eb;
+}
+
+/* Barre de progression du wizard */
+.progress-dot {
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+.progress-dot.actif {
+  transform: scale(1.3);
+}

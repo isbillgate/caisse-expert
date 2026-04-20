@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accueil — Caisse-Expert</title>
+  <!-- PWA -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#1e293b">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/custom.css">
+  <!-- auth-guard redirige vers /login si pas de token, AVANT tout rendu -->
+  <script src="/js/auth-guard.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+  <header class="bg-white shadow">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-bold text-gray-800">Caisse-Expert</h1>
+        <p id="nom-commerce-header" class="text-xs text-gray-500 mt-0.5"></p>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="text-sm text-gray-600 hidden sm:block">
+          <span id="nom-utilisateur">…</span>
+          <span id="role-utilisateur"
+                class="ml-2 inline-block px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">
+            …
+          </span>
+        </span>
+        <button id="btn-logout"
+                class="btn-tactile px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700">
+          Déconnexion
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-10">
+
+    <!-- Message de bienvenue -->
+    <div class="mb-8">
+      <h2 class="text-2xl font-bold text-gray-800 mb-1">
+        Bonjour, <span id="prenom-accueil">…</span> 👋
+      </h2>
+      <p class="text-gray-500 text-sm" id="date-accueil"></p>
+    </div>
+
+    <!-- ─── Grille de raccourcis ─── -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+
+      <!-- Tuile Caisse (visible pour admin, gerant, caissier, serveur — masquée pour cuisine) -->
+      <a href="/caisse"
+         id="tuile-caisse"
+         class="hidden group bg-blue-600 hover:bg-blue-700 text-white rounded-2xl shadow-lg p-6
+                flex flex-col gap-3 transition active:scale-95 cursor-pointer">
+        <span class="text-5xl">💰</span>
+        <div>
+          <h3 class="text-xl font-bold">Caisse</h3>
+          <p class="text-blue-200 text-sm mt-0.5">Écran de vente tactile</p>
+        </div>
+      </a>
+
+      <!-- Tuile Administration (visible pour admin et gerant uniquement) -->
+      <a href="/admin"
+         id="tuile-admin"
+         class="hidden group bg-violet-600 hover:bg-violet-700 text-white rounded-2xl shadow-lg p-6
+                flex flex-col gap-3 transition active:scale-95 cursor-pointer">
+        <span class="text-5xl">⚙️</span>
+        <div>
+          <h3 class="text-xl font-bold">Administration</h3>
+          <p class="text-violet-200 text-sm mt-0.5">Produits, catégories, utilisateurs</p>
+        </div>
+      </a>
+
+      <!-- Tuile Serveur (visible pour serveur, admin, gérant) — Phase 4 -->
+      <a href="/serveur"
+         id="tuile-serveur"
+         class="hidden group bg-teal-600 hover:bg-teal-700 text-white rounded-2xl shadow-lg p-6
+                flex flex-col gap-3 transition active:scale-95 cursor-pointer">
+        <span class="text-5xl">🍽️</span>
+        <div>
+          <h3 class="text-xl font-bold">Serveur</h3>
+          <p class="text-teal-200 text-sm mt-0.5">Gestion des tables en salle</p>
+        </div>
+      </a>
+
+      <!-- Tuile Cuisine (visible pour cuisine et admin) -->
+      <a href="/cuisine"
+         id="tuile-cuisine"
+         class="hidden group bg-orange-500 hover:bg-orange-600 text-white rounded-2xl shadow-lg p-6
+                flex flex-col gap-3 transition active:scale-95 cursor-pointer">
+        <span class="text-5xl">🍳</span>
+        <div>
+          <h3 class="text-xl font-bold">Cuisine / KDS</h3>
+          <p class="text-orange-200 text-sm mt-0.5">Écran commandes en temps réel</p>
+        </div>
+      </a>
+
+      <!-- Tuile Tableau de bord (visible pour admin et gerant) — Phase 7 -->
+      <a href="/dashboard"
+         id="tuile-dashboard"
+         class="hidden group bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl shadow-lg p-6
+                flex flex-col gap-3 transition active:scale-95 cursor-pointer">
+        <span class="text-5xl">📊</span>
+        <div>
+          <h3 class="text-xl font-bold">Tableau de bord</h3>
+          <p class="text-emerald-200 text-sm mt-0.5">Statistiques et analyses en temps réel</p>
+        </div>
+      </a>
+
+    </div>
+
+    <!-- Encadré phases (mis à jour Phase 4) -->
+    <div class="mt-10 bg-white border border-gray-200 rounded-xl p-5">
+      <h4 class="font-semibold text-gray-700 mb-2 flex items-center gap-2">
+        <span>🗺️</span> Feuille de route
+      </h4>
+      <ul class="text-sm text-gray-500 space-y-1 list-disc list-inside">
+        <li><strong class="text-green-700">Phase 1</strong> — Auth JWT, wizard installation ✓</li>
+        <li><strong class="text-green-700">Phase 2</strong> — Catalogue, caisse tactile, paiement ✓</li>
+        <li><strong class="text-green-700">Phase 3</strong> — Impression tickets, KDS cuisine (WebSocket) ✓</li>
+        <li><strong class="text-green-700">Phase 4</strong> — Tables, serveur mobile, QR client, PWA ✓</li>
+        <li><strong class="text-green-700">Phase 5</strong> — Stocks, rapports Z, exports, SMTP email ✓</li>
+        <li><strong class="text-green-700">Phase 6</strong> — Clients fidélité, codes promos, factures ✓</li>
+        <li><strong class="text-green-700">Phase 7</strong> — Dashboard analytique, paramètres avancés ✓</li>
+      </ul>
+    </div>
+
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/accueil/accueil.js"></script>
+</body>
+</html>

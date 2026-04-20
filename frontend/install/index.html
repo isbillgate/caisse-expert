@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Installation — Caisse-Expert</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/custom.css">
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+  <!-- En-tête -->
+  <header class="bg-white shadow">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+      <h1 class="text-xl font-bold text-gray-800">Caisse-Expert</h1>
+      <span class="text-sm text-gray-500">Assistant d'installation</span>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-8">
+
+    <!-- Barre de progression : 4 points cliquables selon l'étape actuelle -->
+    <div class="flex items-center justify-center mb-8 gap-3">
+      <div class="progress-dot actif w-3 h-3 rounded-full bg-blue-600" data-dot="1"></div>
+      <div class="progress-dot w-3 h-3 rounded-full bg-gray-300" data-dot="2"></div>
+      <div class="progress-dot w-3 h-3 rounded-full bg-gray-300" data-dot="3"></div>
+      <div class="progress-dot w-3 h-3 rounded-full bg-gray-300" data-dot="4"></div>
+    </div>
+
+    <!-- Zone de message d'erreur globale -->
+    <div id="erreur-globale" class="hidden mb-4 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded"></div>
+
+    <!-- ============================================================
+         ÉTAPE 1 — Choix de l'activité
+         ============================================================ -->
+    <section id="etape-1" class="bg-white rounded-lg shadow p-6">
+      <h2 class="text-2xl font-bold text-gray-800 mb-2">1. Type de commerce</h2>
+      <p class="text-gray-600 mb-6">
+        Choisissez le type d'activité de votre commerce. Les catégories de produits
+        et les imprimantes seront automatiquement pré-configurées.
+      </p>
+
+      <div id="liste-activites" class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <!-- Rempli par install.js -->
+      </div>
+
+      <div class="flex justify-end mt-8">
+        <button id="btn-suivant-1" disabled
+                class="btn-tactile px-6 py-2 bg-blue-600 text-white rounded-lg font-medium
+                       disabled:bg-gray-300 disabled:cursor-not-allowed hover:bg-blue-700">
+          Suivant →
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         ÉTAPE 2 — Informations de l'entreprise
+         ============================================================ -->
+    <section id="etape-2" class="hidden bg-white rounded-lg shadow p-6">
+      <h2 class="text-2xl font-bold text-gray-800 mb-2">2. Informations de l'entreprise</h2>
+      <p class="text-gray-600 mb-6">
+        Ces informations seront imprimées sur chaque ticket (obligation fiscale).
+      </p>
+
+      <form id="form-entreprise" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Nom du commerce *</label>
+          <input type="text" name="nom" required maxlength="100"
+                 class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500">
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Adresse</label>
+            <input type="text" name="adresse" maxlength="200"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Ville</label>
+            <input type="text" name="ville" maxlength="100"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Téléphone</label>
+            <input type="tel" name="telephone" maxlength="20"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+            <input type="email" name="email" maxlength="120"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+        </div>
+
+        <hr class="my-4">
+        <h3 class="text-sm font-semibold text-gray-700">Mentions fiscales (marché marocain)</h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">ICE (15 chiffres)</label>
+            <input type="text" name="ice" pattern="\d{15}" maxlength="15"
+                   placeholder="000000000000000"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2 font-mono">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">IF (Identifiant Fiscal)</label>
+            <input type="text" name="if_fiscal" maxlength="20"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">RC (Registre de Commerce)</label>
+            <input type="text" name="rc" maxlength="20"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Patente</label>
+            <input type="text" name="patente" maxlength="20"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">N° TVA</label>
+            <input type="text" name="tva" maxlength="20"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Taux TVA (%) *</label>
+            <input type="number" name="taux_tva" value="20" min="0" max="30" step="0.1" required
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+        </div>
+
+        <div class="flex justify-between mt-8">
+          <button type="button" data-action="precedent"
+                  class="btn-tactile px-6 py-2 bg-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-300">
+            ← Précédent
+          </button>
+          <button type="submit"
+                  class="btn-tactile px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">
+            Suivant →
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============================================================
+         ÉTAPE 3 — Création du compte administrateur
+         ============================================================ -->
+    <section id="etape-3" class="hidden bg-white rounded-lg shadow p-6">
+      <h2 class="text-2xl font-bold text-gray-800 mb-2">3. Compte administrateur</h2>
+      <p class="text-gray-600 mb-6">
+        Ce compte aura tous les droits. Il pourra créer les autres utilisateurs.
+      </p>
+
+      <form id="form-admin" class="space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Prénom *</label>
+            <input type="text" name="prenom" required maxlength="50"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Nom *</label>
+            <input type="text" name="nom" required maxlength="50"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Nom d'utilisateur *</label>
+          <input type="text" name="username" required minlength="3" maxlength="30"
+                 pattern="[a-zA-Z0-9_.-]+"
+                 placeholder="ex : admin"
+                 class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          <p class="text-xs text-gray-500 mt-1">Lettres, chiffres, points, tirets et underscores uniquement.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Mot de passe *</label>
+            <input type="password" name="password" required minlength="8" maxlength="100"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2">
+            <p class="text-xs text-gray-500 mt-1">Minimum 8 caractères.</p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Confirmation *</label>
+            <input type="password" name="password_confirm" required minlength="8" maxlength="100"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">PIN (optionnel, 4 à 6 chiffres)</label>
+          <input type="text" name="pin" inputmode="numeric" pattern="\d{4,6}" maxlength="6"
+                 placeholder="ex : 1234"
+                 class="w-full border border-gray-300 rounded-lg px-3 py-2 font-mono">
+          <p class="text-xs text-gray-500 mt-1">
+            Permet une connexion rapide avec pavé numérique (utile à la caisse).
+          </p>
+        </div>
+
+        <div class="flex justify-between mt-8">
+          <button type="button" data-action="precedent"
+                  class="btn-tactile px-6 py-2 bg-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-300">
+            ← Précédent
+          </button>
+          <button type="submit" id="btn-installer"
+                  class="btn-tactile px-6 py-2 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700
+                         disabled:bg-gray-400 disabled:cursor-wait">
+            Terminer l'installation
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============================================================
+         ÉTAPE 4 — Terminé
+         ============================================================ -->
+    <section id="etape-4" class="hidden bg-white rounded-lg shadow p-8 text-center">
+      <div class="mx-auto w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mb-4">
+        <svg class="w-12 h-12 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
+        </svg>
+      </div>
+      <h2 class="text-2xl font-bold text-gray-800 mb-2">Installation terminée</h2>
+      <p class="text-gray-600 mb-6">
+        Votre logiciel de caisse est prêt. Connectez-vous avec le compte administrateur
+        que vous venez de créer.
+      </p>
+      <a href="/login"
+         class="btn-tactile inline-block px-8 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">
+        Aller à la connexion →
+      </a>
+    </section>
+
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/install/install.js"></script>
+</body>
+</html>

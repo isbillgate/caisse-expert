@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Codes Promo — Administration</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/custom.css">
+  <script src="/js/auth-guard.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex">
+
+  <aside class="w-56 bg-gray-800 min-h-screen flex flex-col py-4 flex-shrink-0">
+    <div class="px-4 mb-6">
+      <h1 class="text-white font-bold text-lg">Caisse-Expert</h1>
+      <p class="text-gray-400 text-xs mt-1">Administration</p>
+    </div>
+    <nav class="flex-1">
+      <a href="/admin/produits.html"    class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">📦</span> Produits</a>
+      <a href="/admin/categories.html"  class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">🗂️</span> Catégories</a>
+      <a href="/admin/utilisateurs.html" id="lien-utilisateurs" class="nav-item hidden flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">👥</span> Utilisateurs</a>
+      <a href="/admin/imprimantes.html" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">🖨️</span> Imprimantes</a>
+      <a href="/admin/tables.html"       class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">🪑</span> Tables</a>
+      <a href="/admin/stocks.html"       class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">📊</span> Stocks</a>
+      <a href="/admin/rapports.html"     class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">📈</span> Rapports</a>
+      <a href="/admin/email-config.html" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">✉️</span> Email</a>
+      <a href="/admin/clients.html"      class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">🧑‍🤝‍🧑</span> Clients</a>
+      <a href="/admin/promos.html"       class="nav-item flex items-center gap-3 px-4 py-3 bg-gray-700 text-white"><span class="text-xl">🏷️</span> Promos</a>
+      <a href="/admin/settings.html"     class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">⚙️</span> Paramètres</a>
+    </nav>
+    <div class="px-4 pb-4 border-t border-gray-700 pt-4">
+      <a href="/" class="text-gray-400 text-sm hover:text-white">← Accueil</a>
+    </div>
+  </aside>
+
+  <main class="flex-1 p-6 overflow-y-auto">
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h2 class="text-2xl font-bold text-gray-800">Codes Promotionnels</h2>
+        <p class="text-sm text-gray-500 mt-0.5">Gérez les codes de réduction à appliquer en caisse</p>
+      </div>
+      <button id="btn-nouveau" class="btn-tactile bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700">
+        + Nouveau code promo
+      </button>
+    </div>
+
+    <div id="erreur" class="hidden mb-4 bg-red-50 border border-red-200 text-red-800 px-4 py-2 rounded text-sm"></div>
+
+    <div class="bg-white rounded-xl shadow overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-gray-600 text-left">
+          <tr>
+            <th class="px-4 py-3">Code</th>
+            <th class="px-4 py-3">Description</th>
+            <th class="px-4 py-3">Remise</th>
+            <th class="px-4 py-3">Min. achat</th>
+            <th class="px-4 py-3">Utilisations</th>
+            <th class="px-4 py-3">Validité</th>
+            <th class="px-4 py-3">État</th>
+            <th class="px-4 py-3 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-promos" class="divide-y divide-gray-100">
+          <tr><td colspan="8" class="px-4 py-8 text-center text-gray-400">Chargement…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- ══ Modal Créer / Modifier ══════════════════════════════════════════════ -->
+  <div id="modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6">
+      <h3 id="modal-titre" class="text-xl font-bold text-gray-800 mb-4">Nouveau code promo</h3>
+      <div id="modal-erreur" class="hidden mb-3 bg-red-50 border border-red-200 text-red-800 px-3 py-2 rounded text-sm"></div>
+      <form id="form-promo" class="space-y-3">
+        <input type="hidden" id="promo-id">
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Code *</label>
+            <input type="text" id="promo-code" required maxlength="30"
+                   placeholder="ex : BIENVENUE10" style="text-transform:uppercase"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2 font-mono uppercase">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+            <input type="text" id="promo-libelle" maxlength="80" placeholder="ex : 10% de bienvenue"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Type de remise *</label>
+            <select id="promo-type" required class="w-full border border-gray-300 rounded-lg px-3 py-2">
+              <option value="pourcent">Pourcentage (%)</option>
+              <option value="montant">Montant fixe (MAD)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Valeur *</label>
+            <div class="flex items-center gap-2">
+              <input type="number" id="promo-valeur" required min="0.01" step="0.01"
+                     placeholder="10"
+                     class="w-full border border-gray-300 rounded-lg px-3 py-2">
+              <span id="promo-unite" class="text-gray-500 text-sm">%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Achat minimum (MAD)</label>
+            <input type="number" id="promo-min-achat" min="0" step="0.01" value="0"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Utilisations max</label>
+            <input type="number" id="promo-util-max" min="0" step="1" value="0"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2">
+            <p class="text-xs text-gray-400 mt-0.5">0 = illimité</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Date de début</label>
+            <input type="date" id="promo-debut" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Date de fin</label>
+            <input type="date" id="promo-fin" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+        </div>
+
+        <!-- Aperçu -->
+        <div id="apercu-promo" class="bg-green-50 border border-green-200 rounded-lg px-3 py-2 text-sm text-green-800 hidden"></div>
+
+        <div class="flex gap-3 pt-2">
+          <button type="button" id="btn-annuler" class="flex-1 py-2 bg-gray-100 text-gray-700 rounded-lg">Annuler</button>
+          <button type="submit" class="flex-1 py-2 bg-blue-600 text-white rounded-lg font-medium">Sauvegarder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/admin/admin.js"></script>
+  <script src="/admin/promos.js"></script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion — Caisse-Expert</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/custom.css">
+</head>
+<body class="bg-gradient-to-br from-blue-600 to-blue-800 min-h-screen flex items-center justify-center p-4">
+
+  <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8">
+
+    <!-- Titre -->
+    <div class="text-center mb-6">
+      <div class="mx-auto w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mb-3">
+        <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+        </svg>
+      </div>
+      <h1 class="text-2xl font-bold text-gray-800">Caisse-Expert</h1>
+      <p class="text-sm text-gray-500 mt-1">Connectez-vous pour continuer</p>
+    </div>
+
+    <!-- Sélecteur de mode : mot de passe / PIN -->
+    <div class="flex rounded-lg overflow-hidden border border-gray-200 mb-6">
+      <button id="btn-mode-password" type="button"
+              class="flex-1 py-2 text-sm font-medium bg-blue-600 text-white">
+        Mot de passe
+      </button>
+      <button id="btn-mode-pin" type="button"
+              class="flex-1 py-2 text-sm font-medium bg-white text-gray-700 hover:bg-gray-50">
+        PIN
+      </button>
+    </div>
+
+    <!-- Zone d'erreur -->
+    <div id="erreur" class="hidden mb-4 bg-red-50 border border-red-200 text-red-800 px-4 py-2 rounded text-sm"></div>
+
+    <!-- ============================================================
+         MODE MOT DE PASSE
+         ============================================================ -->
+    <form id="form-password" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Nom d'utilisateur</label>
+        <input type="text" name="username" required autofocus
+               class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Mot de passe</label>
+        <input type="password" name="password" required
+               class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500">
+      </div>
+      <button type="submit"
+              class="btn-tactile w-full py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">
+        Se connecter
+      </button>
+    </form>
+
+    <!-- ============================================================
+         MODE PIN (caché par défaut)
+         ============================================================ -->
+    <form id="form-pin" class="hidden space-y-4">
+      <!-- Affichage masqué du PIN en cours de saisie -->
+      <div class="flex justify-center gap-2 py-3" id="pin-points">
+        <!-- 6 cercles de statut remplis par JS -->
+      </div>
+
+      <!-- Pavé numérique tactile -->
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" data-key="1" class="btn-tactile touche py-4 bg-gray-100 rounded-lg text-xl font-semibold hover:bg-gray-200">1</button>
+        <button type="button" data-key="2" class="btn-tactile touche py-4 bg-gray-100 rounded-lg text-xl font-semibold hover:bg-gray-200">2</button>
+        <button type="button" data-key="3" class="btn-tactile touche py-4 bg-gray-100 rounded-lg text-xl font-semibold hover:bg-gray-200">3</button>
+        <button type="button" data-key="4" class="btn-tactile touche py-4 bg-gray-100 rounded-lg text-xl font-semibold hover:bg-gray-200">4</button>
+        <button type="button" data-key="5" class="btn-tactile touche py-4 bg-gray-100 rounded-lg text-xl font-semibold hover:bg-gray-200">5</button>
+        <button type="button" data-key="6" class="btn-tactile touche py-4 bg-gray-100 rounded-lg text-xl font-semibold hover:bg-gray-200">6</button>
+        <button type="button" data-key="7" class="btn-tactile touche py-4 bg-gray-100 rounded-lg text-xl font-semibold hover:bg-gray-200">7</button>
+        <button type="button" data-key="8" class="btn-tactile touche py-4 bg-gray-100 rounded-lg text-xl font-semibold hover:bg-gray-200">8</button>
+        <button type="button" data-key="9" class="btn-tactile touche py-4 bg-gray-100 rounded-lg text-xl font-semibold hover:bg-gray-200">9</button>
+        <button type="button" data-key="C" class="btn-tactile py-4 bg-red-100 text-red-700 rounded-lg text-sm font-semibold hover:bg-red-200">Effacer</button>
+        <button type="button" data-key="0" class="btn-tactile touche py-4 bg-gray-100 rounded-lg text-xl font-semibold hover:bg-gray-200">0</button>
+        <button type="submit" class="btn-tactile py-4 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700">Valider</button>
+      </div>
+    </form>
+
+    <p class="text-center text-xs text-gray-400 mt-6">Caisse-Expert v0.1 — Phase 1</p>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/login/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Produits — Administration</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/custom.css">
+  <script src="/js/auth-guard.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex">
+
+  <aside class="w-56 bg-gray-800 min-h-screen flex flex-col py-4 flex-shrink-0">
+    <div class="px-4 mb-6">
+      <h1 class="text-white font-bold text-lg">Caisse-Expert</h1>
+      <p class="text-gray-400 text-xs mt-1">Administration</p>
+    </div>
+    <nav class="flex-1">
+      <a href="/admin/produits.html"    class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">📦</span> Produits</a>
+      <a href="/admin/categories.html"  class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">🗂️</span> Catégories</a>
+      <a href="/admin/utilisateurs.html" id="lien-utilisateurs" class="nav-item hidden flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">👥</span> Utilisateurs</a>
+      <a href="/admin/imprimantes.html" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">🖨️</span> Imprimantes</a>
+      <a href="/admin/tables.html"      class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">🪑</span> Tables</a>
+      <a href="/admin/stocks.html"      class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">📊</span> Stocks</a>
+      <a href="/admin/rapports.html"    class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">📈</span> Rapports</a>
+      <a href="/admin/email-config.html" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">✉️</span> Email</a>
+      <a href="/admin/clients.html"      class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">🧑‍🤝‍🧑</span> Clients</a>
+      <a href="/admin/promos.html"       class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">🏷️</span> Promos</a>
+      <a href="/admin/settings.html"     class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">⚙️</span> Paramètres</a>
+    </nav>
+    <div class="px-4 pb-4 border-t border-gray-700 pt-4">
+      <a href="/" class="text-gray-400 text-sm hover:text-white">← Accueil</a>
+    </div>
+  </aside>
+
+  <main class="flex-1 p-6 overflow-y-auto">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-2xl font-bold text-gray-800">Produits</h2>
+      <button id="btn-nouveau" class="btn-tactile bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700">
+        + Nouveau produit
+      </button>
+    </div>
+
+    <!-- Filtre par catégorie -->
+    <div class="mb-4 flex gap-3 items-center">
+      <label class="text-sm text-gray-600">Filtrer :</label>
+      <select id="filtre-cat" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm">
+        <option value="">Toutes les catégories</option>
+      </select>
+      <label class="flex items-center gap-2 text-sm text-gray-600 ml-4">
+        <input type="checkbox" id="filtre-actif" checked> Actifs seulement
+      </label>
+    </div>
+
+    <div id="erreur" class="hidden mb-4 bg-red-50 border border-red-200 text-red-800 px-4 py-2 rounded text-sm"></div>
+
+    <div class="bg-white rounded-xl shadow overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-gray-600 text-left">
+          <tr>
+            <th class="px-4 py-3">Nom</th>
+            <th class="px-4 py-3">Catégorie</th>
+            <th class="px-4 py-3 text-right">Prix TTC</th>
+            <th class="px-4 py-3">Code-barres</th>
+            <th class="px-4 py-3">Statut</th>
+            <th class="px-4 py-3 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-produits" class="divide-y divide-gray-100">
+          <tr><td colspan="6" class="px-4 py-8 text-center text-gray-400">Chargement…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Modal -->
+  <div id="modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 max-h-screen overflow-y-auto">
+      <h3 id="modal-titre" class="text-xl font-bold text-gray-800 mb-4">Nouveau produit</h3>
+      <div id="modal-erreur" class="hidden mb-3 bg-red-50 border border-red-200 text-red-800 px-3 py-2 rounded text-sm"></div>
+      <form id="form-produit" class="space-y-3">
+        <input type="hidden" id="prod-id">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Catégorie *</label>
+          <select id="prod-cat" required class="w-full border border-gray-300 rounded-lg px-3 py-2"></select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Nom *</label>
+          <input type="text" id="prod-nom" required maxlength="150"
+                 class="w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+          <textarea id="prod-desc" rows="2" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Prix TTC (MAD) *</label>
+            <input type="number" id="prod-prix" required min="0" step="0.01" inputmode="decimal"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Prix d'achat (MAD)</label>
+            <input type="number" id="prod-prix-achat" min="0" step="0.01" inputmode="decimal"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Code-barres</label>
+          <input type="text" id="prod-codebarre" maxlength="50"
+                 class="w-full border border-gray-300 rounded-lg px-3 py-2 font-mono">
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="button" id="btn-annuler" class="flex-1 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200">Annuler</button>
+          <button type="submit" class="flex-1 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">Sauvegarder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/admin/admin.js"></script>
+  <script src="/admin/produits.js"></script>
+</body>
+</html>

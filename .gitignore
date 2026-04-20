@@ -1,0 +1,33 @@
+# Dépendances
+node_modules/
+
+# Variables d'environnement (contiennent des secrets)
+.env
+.env.local
+
+# Base de données SQLite (données locales du commerce)
+backend/db/*.db
+backend/db/*.db-journal
+backend/db/*.db-wal
+backend/db/*.db-shm
+
+# Logs
+*.log
+npm-debug.log*
+
+# Système
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Build (phases futures)
+dist/
+build/
+.claude/
+frontend/img/*.jpg
+frontend/img/*.png
+frontend/img/*.webp

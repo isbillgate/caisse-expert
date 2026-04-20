@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Caisse — Caisse-Expert</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/custom.css">
+  <script src="/js/auth-guard.js"></script>
+  <style>
+    /* Empêche le scroll global — la caisse est un écran fixe */
+    html, body { overflow: hidden; height: 100%; }
+
+    /* Animation légère au clic sur un produit */
+    .btn-produit:active { transform: scale(0.96); }
+
+    /* Scrollbar fine pour le panier */
+    #liste-panier::-webkit-scrollbar { width: 4px; }
+    #liste-panier::-webkit-scrollbar-track { background: #f1f5f9; }
+    #liste-panier::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 2px; }
+  </style>
+</head>
+<body class="bg-gray-900 h-screen flex flex-col select-none">
+
+  <!-- ══════════════════════════════════════════════
+       HEADER (56px fixe)
+  ══════════════════════════════════════════════ -->
+  <header class="h-14 bg-gray-800 flex items-center px-4 gap-4 flex-shrink-0 border-b border-gray-700">
+    <span class="text-white font-bold text-lg flex-1" id="nom-commerce">Caisse-Expert</span>
+
+    <!-- Infos caissier + shift -->
+    <div class="flex items-center gap-3 text-sm">
+      <span class="text-gray-400" id="info-caissier">…</span>
+      <span id="badge-shift" class="hidden px-2 py-0.5 rounded-full text-xs bg-green-700 text-green-100">
+        Caisse ouverte
+      </span>
+    </div>
+
+    <!-- Bouton fermer caisse -->
+    <button id="btn-fermer-caisse"
+            class="px-3 py-1.5 bg-orange-600 hover:bg-orange-700 text-white text-sm rounded-lg transition">
+      Fermer la caisse
+    </button>
+
+    <!-- Bouton quitter vers accueil -->
+    <a href="/" class="px-3 py-1.5 bg-gray-600 hover:bg-gray-500 text-white text-sm rounded-lg transition">
+      Quitter
+    </a>
+  </header>
+
+  <!-- ══════════════════════════════════════════════
+       CORPS PRINCIPAL (3 colonnes)
+  ══════════════════════════════════════════════ -->
+  <div class="flex flex-1 overflow-hidden">
+
+    <!-- ── Colonne gauche : catégories ── -->
+    <aside class="w-44 bg-gray-800 flex flex-col overflow-y-auto flex-shrink-0 border-r border-gray-700">
+      <div id="liste-categories" class="flex flex-col py-2 gap-1 px-2">
+        <!-- Injecté par caisse.js -->
+      </div>
+    </aside>
+
+    <!-- ── Colonne centrale : grille de produits ── -->
+    <main class="flex-1 bg-gray-700 overflow-y-auto p-3">
+      <div id="grille-produits"
+           class="grid grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 content-start">
+        <!-- Injecté par caisse.js -->
+      </div>
+    </main>
+
+    <!-- ── Colonne droite : panier ── -->
+    <aside class="w-80 bg-white flex flex-col flex-shrink-0 border-l border-gray-200">
+
+      <!-- Titre panier -->
+      <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
+        <span class="font-semibold text-gray-800">Panier</span>
+        <button id="btn-vider-panier"
+                class="text-xs text-red-400 hover:text-red-600 hidden">
+          Tout vider
+        </button>
+      </div>
+
+      <!-- Liste des items (scrollable) -->
+      <div id="liste-panier" class="flex-1 overflow-y-auto">
+        <!-- État vide -->
+        <div id="panier-vide" class="flex flex-col items-center justify-center h-full text-gray-300 gap-2">
+          <span class="text-5xl">🛒</span>
+          <p class="text-sm">Panier vide</p>
+        </div>
+        <!-- Items injectés par caisse.js -->
+      </div>
+
+      <!-- ── Client attaché (Phase 6) ── -->
+      <div class="border-t border-gray-100 px-4 py-2">
+        <!-- Champ de recherche client (masqué si client trouvé) -->
+        <div id="bloc-recherche-client">
+          <input type="text" id="input-client" placeholder="🔍 Client (nom ou tél)…"
+                 class="w-full border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-400">
+          <!-- Suggestions -->
+          <div id="suggestions-client" class="hidden mt-1 border border-gray-200 rounded-lg bg-white shadow text-sm max-h-36 overflow-y-auto"></div>
+        </div>
+        <!-- Client sélectionné -->
+        <div id="bloc-client-actif" class="hidden flex items-center justify-between bg-blue-50 border border-blue-200 rounded-lg px-3 py-1.5 text-sm">
+          <div>
+            <span class="font-medium text-blue-800" id="client-actif-nom">—</span>
+            <span class="text-yellow-600 ml-2 text-xs" id="client-actif-points"></span>
+          </div>
+          <button id="btn-detacher-client" class="text-gray-400 hover:text-red-500 text-xs ml-2">✕</button>
+        </div>
+      </div>
+
+      <!-- ── Code promo (Phase 6) ── -->
+      <div class="px-4 py-2 border-t border-gray-100">
+        <div id="bloc-promo-saisie" class="flex gap-2">
+          <input type="text" id="input-promo" placeholder="Code promo…"
+                 style="text-transform:uppercase"
+                 class="flex-1 border border-gray-200 rounded-lg px-3 py-1.5 text-sm font-mono uppercase focus:outline-none focus:ring-1 focus:ring-green-400">
+          <button id="btn-appliquer-promo" class="px-3 py-1.5 bg-green-600 text-white text-xs rounded-lg hover:bg-green-700">OK</button>
+        </div>
+        <!-- Promo appliquée -->
+        <div id="bloc-promo-actif" class="hidden flex items-center justify-between bg-green-50 border border-green-200 rounded-lg px-3 py-1.5 text-sm mt-1">
+          <span class="text-green-800 font-medium" id="promo-actif-label">—</span>
+          <div class="flex items-center gap-2">
+            <span class="text-red-600 font-bold text-xs" id="promo-actif-remise"></span>
+            <button id="btn-retirer-promo" class="text-gray-400 hover:text-red-500 text-xs">✕</button>
+          </div>
+        </div>
+        <!-- Message d'erreur promo -->
+        <div id="promo-erreur" class="hidden text-red-500 text-xs mt-1"></div>
+      </div>
+
+      <!-- Pied du panier : total + bouton payer -->
+      <div class="border-t border-gray-200 p-4">
+        <!-- Sous-total avant remise (si remise active) -->
+        <div id="bloc-sous-total" class="hidden flex items-center justify-between mb-1 text-sm text-gray-400">
+          <span>Sous-total</span>
+          <span id="sous-total-ttc"></span>
+        </div>
+        <!-- Ligne remise -->
+        <div id="bloc-remise-ligne" class="hidden flex items-center justify-between mb-1 text-sm text-red-500">
+          <span>Remise</span>
+          <span id="remise-affichee"></span>
+        </div>
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-gray-600 text-sm">Total TTC</span>
+          <span id="total-ttc" class="text-2xl font-bold text-gray-900">0,00 MAD</span>
+        </div>
+        <button id="btn-payer"
+                disabled
+                class="w-full py-4 rounded-xl font-bold text-lg transition
+                       bg-gray-200 text-gray-400 cursor-not-allowed
+                       disabled:opacity-60">
+          PAYER
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       OVERLAY — Ouvrir la caisse (bloque tout si pas de shift)
+  ══════════════════════════════════════════════ -->
+  <div id="overlay-shift"
+       class="fixed inset-0 bg-gray-900/95 z-50 flex flex-col items-center justify-center gap-6">
+    <span class="text-7xl">🔒</span>
+    <h2 class="text-white text-2xl font-bold">Caisse fermée</h2>
+    <p class="text-gray-400 text-center max-w-xs">
+      Vous devez ouvrir une session caisse avant d'encaisser.
+    </p>
+    <div class="flex flex-col items-center gap-3">
+      <label class="text-gray-400 text-sm">Fonds de caisse (MAD)</label>
+      <input type="number" id="fonds-ouverture"
+             min="0" step="0.01" value="0" inputmode="decimal"
+             class="w-48 text-center text-xl border-2 border-gray-600 bg-gray-800 text-white
+                    rounded-xl px-4 py-2 focus:outline-none focus:border-blue-500">
+    </div>
+    <button id="btn-ouvrir-caisse"
+            class="px-8 py-3 bg-green-600 hover:bg-green-500 text-white font-bold text-lg
+                   rounded-xl transition">
+      Ouvrir la caisse
+    </button>
+    <a href="/" class="text-gray-500 hover:text-gray-300 text-sm mt-2">← Retour à l'accueil</a>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       MODAL — Paiement
+  ══════════════════════════════════════════════ -->
+  <div id="modal-paiement"
+       class="fixed inset-0 bg-black/60 z-40 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6">
+
+      <h3 class="text-xl font-bold text-gray-800 mb-1">Encaissement</h3>
+      <p class="text-3xl font-bold text-green-700 mb-4" id="modal-total">0,00 MAD</p>
+
+      <div id="modal-erreur"
+           class="hidden mb-3 bg-red-50 border border-red-200 text-red-800 px-3 py-2 rounded text-sm">
+      </div>
+
+      <!-- Modes de paiement -->
+      <div class="space-y-3 mb-4">
+        <!-- Espèces -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">
+            Espèces reçues (MAD)
+          </label>
+          <input type="number" id="paiement-especes"
+                 min="0" step="0.01" value="" placeholder="0,00" inputmode="decimal"
+                 class="w-full border border-gray-300 rounded-lg px-3 py-2 text-lg text-right">
+        </div>
+
+        <!-- Carte -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">
+            Carte bancaire (MAD)
+          </label>
+          <input type="number" id="paiement-carte"
+                 min="0" step="0.01" value="" placeholder="0,00" inputmode="decimal"
+                 class="w-full border border-gray-300 rounded-lg px-3 py-2 text-lg text-right">
+        </div>
+      </div>
+
+      <!-- Rendu monnaie (calculé en temps réel) -->
+      <div id="bloc-rendu" class="hidden bg-green-50 border border-green-200 rounded-xl px-4 py-3 mb-4">
+        <div class="flex justify-between items-center">
+          <span class="text-green-800 font-medium">Rendu monnaie</span>
+          <span id="rendu-monnaie" class="text-green-800 font-bold text-xl">0,00 MAD</span>
+        </div>
+      </div>
+
+      <!-- Boutons -->
+      <div class="flex gap-3">
+        <button id="btn-annuler-paiement"
+                class="flex-1 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200">
+          Annuler
+        </button>
+        <button id="btn-confirmer-paiement"
+                class="flex-1 py-3 bg-green-600 text-white rounded-lg font-bold hover:bg-green-700 transition">
+          Confirmer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       MODAL — Ticket confirmé (après paiement)
+  ══════════════════════════════════════════════ -->
+  <div id="modal-ticket"
+       class="fixed inset-0 bg-black/60 z-40 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xs p-8 text-center">
+      <div class="text-6xl mb-3">✅</div>
+      <h3 class="text-xl font-bold text-gray-800 mb-1">Paiement accepté</h3>
+      <p class="text-gray-500 text-sm mb-2">Ticket n°</p>
+      <p id="ticket-numero" class="text-4xl font-bold text-blue-600 mb-4">—</p>
+      <div id="ticket-rendu" class="hidden bg-green-50 rounded-xl px-4 py-2 mb-4">
+        <p class="text-sm text-green-700">Rendu : <span id="ticket-rendu-val" class="font-bold">0,00 MAD</span></p>
+      </div>
+      <!-- Phase 6 : points fidélité gagnés -->
+      <div id="bloc-points-gagnes" class="hidden bg-yellow-50 rounded-xl px-4 py-2 mb-3">
+        <p class="text-sm text-yellow-700">🌟 Points gagnés : <span id="ticket-points" class="font-bold"></span></p>
+      </div>
+      <!-- Phase 3 : bouton impression ticket -->
+      <button id="btn-imprimer-ticket"
+              class="w-full py-2.5 bg-gray-700 text-white rounded-xl font-medium hover:bg-gray-600 transition mb-2 flex items-center justify-center gap-2">
+        🖨️ Imprimer le ticket
+      </button>
+      <!-- Phase 6 : bouton facture professionnelle -->
+      <button id="btn-facture"
+              class="w-full py-2.5 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-700 transition mb-2 flex items-center justify-center gap-2">
+        📄 Facture professionnelle
+      </button>
+      <button id="btn-nouveau-ticket"
+              class="w-full py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition">
+        Nouveau ticket
+      </button>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/caisse/caisse.js"></script>
+</body>
+</html>

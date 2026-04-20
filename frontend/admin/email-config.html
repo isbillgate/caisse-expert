@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Email — Administration</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/custom.css">
+  <script src="/js/auth-guard.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex">
+
+  <aside class="w-56 bg-gray-800 min-h-screen flex flex-col py-4 flex-shrink-0">
+    <div class="px-4 mb-6">
+      <h1 class="text-white font-bold text-lg">Caisse-Expert</h1>
+      <p class="text-gray-400 text-xs mt-1">Administration</p>
+    </div>
+    <nav class="flex-1">
+      <a href="/admin/produits.html"    class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">📦</span> Produits</a>
+      <a href="/admin/categories.html"  class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">🗂️</span> Catégories</a>
+      <a href="/admin/utilisateurs.html" id="lien-utilisateurs" class="nav-item hidden flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">👥</span> Utilisateurs</a>
+      <a href="/admin/imprimantes.html" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">🖨️</span> Imprimantes</a>
+      <a href="/admin/tables.html"      class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">🪑</span> Tables</a>
+      <a href="/admin/stocks.html"      class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">📊</span> Stocks</a>
+      <a href="/admin/rapports.html"    class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">📈</span> Rapports</a>
+      <a href="/admin/email-config.html" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">✉️</span> Email</a>
+      <a href="/admin/clients.html"      class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">🧑‍🤝‍🧑</span> Clients</a>
+      <a href="/admin/promos.html"       class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">🏷️</span> Promos</a>
+      <a href="/admin/settings.html"     class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">⚙️</span> Paramètres</a>
+    </nav>
+    <div class="px-4 pb-4 border-t border-gray-700 pt-4">
+      <a href="/" class="text-gray-400 text-sm hover:text-white">← Accueil</a>
+    </div>
+  </aside>
+
+  <main class="flex-1 p-6 overflow-y-auto max-w-2xl">
+    <div class="mb-6">
+      <h2 class="text-2xl font-bold text-gray-800">Configuration Email (SMTP)</h2>
+      <p class="text-sm text-gray-500 mt-0.5">Envoi automatique des rapports Z par email</p>
+    </div>
+
+    <div id="erreur" class="hidden mb-4 bg-red-50 border border-red-200 text-red-800 px-4 py-2 rounded text-sm"></div>
+    <div id="succes" class="hidden mb-4 bg-green-50 border border-green-200 text-green-800 px-4 py-2 rounded text-sm"></div>
+
+    <div class="bg-white rounded-xl shadow p-6 mb-5">
+      <h3 class="font-semibold text-gray-700 mb-4">Paramètres du serveur SMTP</h3>
+      <form id="form-smtp" class="space-y-4">
+        <div class="grid grid-cols-2 gap-4">
+          <div class="col-span-2">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Hôte SMTP *</label>
+            <input type="text" id="smtp-host" placeholder="ex : smtp.gmail.com, smtp.orange.ma…"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Port</label>
+            <input type="number" id="smtp-port" value="587" min="1" max="65535"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2">
+            <p class="text-xs text-gray-400 mt-1">587 (TLS) ou 465 (SSL) ou 25</p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              <input type="checkbox" id="smtp-actif" class="mr-1 rounded">
+              Activer l'envoi automatique
+            </label>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Identifiant (email/login)</label>
+            <input type="text" id="smtp-user" placeholder="votre@email.com"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Mot de passe
+              <span id="pass-statut" class="text-xs text-gray-400 ml-1"></span>
+            </label>
+            <input type="password" id="smtp-pass" placeholder="Laisser vide = conserver l'actuel"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Email expéditeur</label>
+            <input type="email" id="smtp-from-email" placeholder="noreply@monresto.ma"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Nom expéditeur</label>
+            <input type="text" id="smtp-from-nom" placeholder="ex : RESTO MEXICANA"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="submit"
+                  class="px-5 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">
+            💾 Sauvegarder
+          </button>
+          <button type="button" id="btn-test-smtp"
+                  class="px-5 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200">
+            🧪 Tester la connexion
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Test rapide -->
+    <div class="bg-white rounded-xl shadow p-6 mb-5">
+      <h3 class="font-semibold text-gray-700 mb-3">Envoyer un rapport maintenant</h3>
+      <div class="flex gap-3 items-end">
+        <div class="flex-1">
+          <label class="block text-sm font-medium text-gray-700 mb-1">Adresse email</label>
+          <input type="email" id="email-test-dest" placeholder="destinataire@email.com"
+                 class="w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Date</label>
+          <input type="date" id="email-date"
+                 class="border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <button id="btn-envoyer-rapport"
+                class="px-5 py-2 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700">
+          📤 Envoyer
+        </button>
+      </div>
+    </div>
+
+    <!-- Info SMTP communs -->
+    <div class="bg-blue-50 border border-blue-200 rounded-xl p-5 text-sm text-blue-800">
+      <h4 class="font-semibold mb-2">💡 Fournisseurs SMTP courants</h4>
+      <ul class="space-y-1">
+        <li><strong>Gmail</strong> : smtp.gmail.com : 587 (activer "App passwords" dans votre compte Google)</li>
+        <li><strong>Outlook/Hotmail</strong> : smtp.office365.com : 587</li>
+        <li><strong>Yahoo</strong> : smtp.mail.yahoo.com : 587</li>
+        <li><strong>OVH / Maroc</strong> : ssl0.ovh.net : 465 (SSL)</li>
+        <li><strong>IAM Maroc</strong> : smtp.iam.net.ma : 25</li>
+      </ul>
+    </div>
+
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/admin/admin.js"></script>
+  <script src="/admin/email-config.js"></script>
+</body>
+</html>

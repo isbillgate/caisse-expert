@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catégories — Administration</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/custom.css">
+  <script src="/js/auth-guard.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex">
+
+  <!-- Menu latéral (copié de index.html) -->
+  <aside class="w-56 bg-gray-800 min-h-screen flex flex-col py-4 flex-shrink-0">
+    <div class="px-4 mb-6">
+      <h1 class="text-white font-bold text-lg">Caisse-Expert</h1>
+      <p class="text-gray-400 text-xs mt-1">Administration</p>
+    </div>
+    <nav class="flex-1">
+      <a href="/admin/produits.html"    class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">📦</span> Produits</a>
+      <a href="/admin/categories.html"  class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">🗂️</span> Catégories</a>
+      <a href="/admin/utilisateurs.html" id="lien-utilisateurs" class="nav-item hidden flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">👥</span> Utilisateurs</a>
+      <a href="/admin/imprimantes.html" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">🖨️</span> Imprimantes</a>
+      <a href="/admin/tables.html"       class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">🪑</span> Tables</a>
+      <a href="/admin/stocks.html"       class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">📊</span> Stocks</a>
+      <a href="/admin/rapports.html"     class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">📈</span> Rapports</a>
+      <a href="/admin/email-config.html" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">✉️</span> Email</a>
+      <a href="/admin/clients.html"      class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">🧑‍🤝‍🧑</span> Clients</a>
+      <a href="/admin/promos.html"       class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">🏷️</span> Promos</a>
+      <a href="/admin/settings.html"     class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">⚙️</span> Paramètres</a>
+    </nav>
+    <div class="px-4 pb-4 border-t border-gray-700 pt-4">
+      <a href="/" class="text-gray-400 text-sm hover:text-white">← Accueil</a>
+    </div>
+  </aside>
+
+  <!-- Contenu -->
+  <main class="flex-1 p-6 overflow-y-auto">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="text-2xl font-bold text-gray-800">Catégories</h2>
+      <button id="btn-nouvelle" class="btn-tactile bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700">
+        + Nouvelle catégorie
+      </button>
+    </div>
+
+    <div id="erreur" class="hidden mb-4 bg-red-50 border border-red-200 text-red-800 px-4 py-2 rounded text-sm"></div>
+
+    <div class="bg-white rounded-xl shadow overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-gray-600 text-left">
+          <tr>
+            <th class="px-4 py-3">Couleur</th>
+            <th class="px-4 py-3">Nom</th>
+            <th class="px-4 py-3">Ordre</th>
+            <th class="px-4 py-3">Imprimante</th>
+            <th class="px-4 py-3">Statut</th>
+            <th class="px-4 py-3 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-categories" class="divide-y divide-gray-100">
+          <tr><td colspan="6" class="px-4 py-8 text-center text-gray-400">Chargement…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Modal formulaire (création & édition) -->
+  <div id="modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6">
+      <h3 id="modal-titre" class="text-xl font-bold text-gray-800 mb-4">Nouvelle catégorie</h3>
+      <div id="modal-erreur" class="hidden mb-3 bg-red-50 border border-red-200 text-red-800 px-3 py-2 rounded text-sm"></div>
+      <form id="form-categorie" class="space-y-4">
+        <input type="hidden" id="cat-id">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Nom *</label>
+          <input type="text" id="cat-nom" required maxlength="100"
+                 class="w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Ordre d'affichage</label>
+            <input type="number" id="cat-ordre" value="0" min="0"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Couleur</label>
+            <div class="flex gap-2">
+              <input type="color" id="cat-couleur" value="#3B82F6"
+                     class="h-10 w-16 border border-gray-300 rounded-lg cursor-pointer">
+              <input type="text" id="cat-couleur-texte" value="#3B82F6" maxlength="7"
+                     class="flex-1 border border-gray-300 rounded-lg px-3 py-2 font-mono text-sm">
+            </div>
+          </div>
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="button" id="btn-annuler"
+                  class="flex-1 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200">
+            Annuler
+          </button>
+          <button type="submit"
+                  class="flex-1 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
+            Sauvegarder
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/admin/admin.js"></script>
+  <script src="/admin/categories.js"></script>
+</body>
+</html>

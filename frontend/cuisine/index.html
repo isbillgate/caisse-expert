@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cuisine — KDS Caisse-Expert</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/custom.css">
+  <script src="/js/auth-guard.js"></script>
+  <style>
+    html, body { overflow: hidden; height: 100%; }
+
+    /* Animation entrée d'une nouvelle commande */
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-12px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .carte-commande { animation: slideIn 0.3s ease; }
+
+    /* Clignotement pour commandes en attente depuis > 5 min */
+    @keyframes pulse-urgent {
+      0%, 100% { border-color: #ef4444; }
+      50%       { border-color: #fca5a5; }
+    }
+    .urgente { animation: pulse-urgent 1s ease infinite; }
+
+    /* Statuts couleurs */
+    .statut-attente       { background: #fef9c3; border-left: 4px solid #ca8a04; }
+    .statut-en_preparation { background: #dbeafe; border-left: 4px solid #2563eb; }
+    .statut-pret          { background: #dcfce7; border-left: 4px solid #16a34a; }
+
+    /* Scrollbar fine */
+    #grille-kds::-webkit-scrollbar { width: 6px; }
+    #grille-kds::-webkit-scrollbar-track { background: #1f2937; }
+    #grille-kds::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 3px; }
+  </style>
+</head>
+<body class="bg-gray-900 h-screen flex flex-col select-none">
+
+  <!-- ══ HEADER ══ -->
+  <header class="h-14 bg-gray-800 flex items-center px-5 gap-4 flex-shrink-0 border-b border-gray-700">
+    <span class="text-2xl">🍳</span>
+    <span class="text-white font-bold text-lg flex-1">Cuisine — KDS</span>
+
+    <!-- Statut WS -->
+    <div class="flex items-center gap-2">
+      <span id="ws-dot" class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+      <span id="ws-statut" class="text-gray-400 text-sm">Déconnecté</span>
+    </div>
+
+    <!-- Compteur commandes en attente -->
+    <div class="bg-yellow-500 text-gray-900 font-bold px-3 py-1 rounded-full text-sm hidden" id="badge-attente">
+      <span id="nb-attente">0</span> en attente
+    </div>
+
+    <!-- Boutons filtres -->
+    <div class="flex gap-2">
+      <button id="btn-filtre-attente"       class="btn-filtre px-3 py-1 rounded-lg text-sm bg-yellow-600 text-white" data-filtre="attente">En attente</button>
+      <button id="btn-filtre-preparation"  class="btn-filtre px-3 py-1 rounded-lg text-sm bg-blue-700 text-gray-300" data-filtre="en_preparation">En prép.</button>
+      <button id="btn-filtre-tous"          class="btn-filtre px-3 py-1 rounded-lg text-sm bg-gray-700 text-gray-300" data-filtre="tous">Tous</button>
+    </div>
+
+    <a href="/" class="px-3 py-1.5 bg-gray-600 hover:bg-gray-500 text-white text-sm rounded-lg">Quitter</a>
+  </header>
+
+  <!-- ══ GRILLE COMMANDES ══ -->
+  <main id="grille-kds" class="flex-1 overflow-y-auto p-4">
+    <div id="contenu-kds" class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 content-start">
+      <!-- Injecté par cuisine.js -->
+      <div id="etat-vide" class="col-span-full flex flex-col items-center justify-center py-20 text-gray-500 gap-3">
+        <span class="text-6xl">✅</span>
+        <p class="text-xl font-medium">Aucune commande en attente</p>
+        <p class="text-sm">Les nouvelles commandes apparaîtront ici en temps réel</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Son de notification (audio HTML5 — bip court) -->
+  <audio id="son-notif" preload="auto">
+    <!-- data URI d'un bip court encodé en base64 — pas de fichier externe -->
+    <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhS0Bfh6m3q5RtUElbgqKwppVxWFFhjKm0nox0X1NqkaqxnoFsW1ZliKSrmn9rWlhqjKanl39wYVpslaeflX5tYltxlqyhmIB0Z2F0laecj39wZGJ0laacjoF1aGR3laqdiYN5amV5mauchINza2l6mquahYV1bGp8mqubhod2bWt9nKqah4l3b218mquah4p3bm1+m6uaiIp4b29+m6ubiIp4b3B/nKqahIl3b3B/namai4p4cHCAnamai4t4cHCAnaqbi4t4cHCAnaqbi4t4cHCBnaqbi4x4cXGBnaqbi4x4cXGB" type="audio/wav">
+  </audio>
+
+  <script src="/js/api.js"></script>
+  <script src="/cuisine/cuisine.js"></script>
+</body>
+</html>

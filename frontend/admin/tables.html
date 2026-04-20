@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tables — Administration</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- qrcode.js : génération de QR codes côté client (pas d'appel serveur) -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <link rel="stylesheet" href="/css/custom.css">
+  <script src="/js/auth-guard.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex">
+
+  <aside class="w-56 bg-gray-800 min-h-screen flex flex-col py-4 flex-shrink-0">
+    <div class="px-4 mb-6">
+      <h1 class="text-white font-bold text-lg">Caisse-Expert</h1>
+      <p class="text-gray-400 text-xs mt-1">Administration</p>
+    </div>
+    <nav class="flex-1">
+      <a href="/admin/produits.html"    class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">📦</span> Produits</a>
+      <a href="/admin/categories.html"  class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">🗂️</span> Catégories</a>
+      <a href="/admin/utilisateurs.html" id="lien-utilisateurs" class="nav-item hidden flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">👥</span> Utilisateurs</a>
+      <a href="/admin/imprimantes.html" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">🖨️</span> Imprimantes</a>
+      <a href="/admin/tables.html"       class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">🪑</span> Tables</a>
+      <a href="/admin/stocks.html"       class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">📊</span> Stocks</a>
+      <a href="/admin/rapports.html"     class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">📈</span> Rapports</a>
+      <a href="/admin/email-config.html" class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">✉️</span> Email</a>
+      <a href="/admin/clients.html"      class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">🧑‍🤝‍🧑</span> Clients</a>
+      <a href="/admin/promos.html"       class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">🏷️</span> Promos</a>
+      <a href="/admin/settings.html"     class="nav-item flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"><span class="text-xl">⚙️</span> Paramètres</a>
+    </nav>
+    <div class="px-4 pb-4 border-t border-gray-700 pt-4">
+      <a href="/" class="text-gray-400 text-sm hover:text-white">← Accueil</a>
+    </div>
+  </aside>
+
+  <main class="flex-1 p-6 overflow-y-auto">
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h2 class="text-2xl font-bold text-gray-800">Tables</h2>
+        <p class="text-sm text-gray-500 mt-0.5">Gérez les tables de salle et leurs QR codes clients</p>
+      </div>
+      <button id="btn-nouvelle"
+              class="btn-tactile bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700">
+        + Nouvelle table
+      </button>
+    </div>
+
+    <div id="erreur" class="hidden mb-4 bg-red-50 border border-red-200 text-red-800 px-4 py-2 rounded text-sm"></div>
+
+    <!-- Grille des tables -->
+    <div id="grille-tables"
+         class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      <div class="col-span-full text-center text-gray-400 py-12">Chargement…</div>
+    </div>
+  </main>
+
+  <!-- ══ Modal Créer / Modifier ══════════════════════════════════════════════ -->
+  <div id="modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6">
+      <h3 id="modal-titre" class="text-xl font-bold text-gray-800 mb-4">Nouvelle table</h3>
+      <div id="modal-erreur" class="hidden mb-3 bg-red-50 border border-red-200 text-red-800 px-3 py-2 rounded text-sm"></div>
+      <form id="form-table" class="space-y-3">
+        <input type="hidden" id="table-id">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Numéro / Nom *</label>
+          <input type="text" id="table-numero" required maxlength="20"
+                 placeholder="ex : T1, Terrasse-A, VIP…"
+                 class="w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Capacité</label>
+            <input type="number" id="table-capacite" min="1" max="50" value="4"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Zone / Salle</label>
+            <input type="text" id="table-zone" maxlength="30" placeholder="ex : Salle, Terrasse…"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="button" id="btn-annuler"
+                  class="flex-1 py-2 bg-gray-100 text-gray-700 rounded-lg">Annuler</button>
+          <button type="submit"
+                  class="flex-1 py-2 bg-blue-600 text-white rounded-lg font-medium">Sauvegarder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══ Modal QR Code ════════════════════════════════════════════════════════ -->
+  <div id="modal-qr" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-xs p-6 text-center">
+      <h3 class="text-xl font-bold text-gray-800 mb-1">QR Code</h3>
+      <p id="qr-table-label" class="text-gray-500 text-sm mb-4">Table —</p>
+
+      <!-- qrcode.js injecte un canvas dans ce div -->
+      <div id="qrcode-container" class="flex justify-center mb-4"></div>
+
+      <p class="text-xs text-gray-400 break-all mb-4" id="qr-url-texte"></p>
+
+      <div class="flex gap-2">
+        <button id="btn-imprimer-qr"
+                class="flex-1 py-2 bg-gray-700 text-white rounded-lg text-sm hover:bg-gray-600">
+          🖨️ Imprimer
+        </button>
+        <button id="btn-regenerer-qr"
+                class="flex-1 py-2 bg-orange-500 text-white rounded-lg text-sm hover:bg-orange-600">
+          🔄 Nouveau QR
+        </button>
+        <button id="btn-fermer-qr"
+                class="flex-1 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm">
+          Fermer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/admin/admin.js"></script>
+  <script src="/admin/tables.js"></script>
+</body>
+</html>
